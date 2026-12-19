@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 import re
 from datetime import datetime, timezone
@@ -17,8 +17,7 @@ TOPICS = [
 ]
 
 MODELS_TO_TRY = [
-    os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-    "gemini-2.0-flash",
+    os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
 ]
 
 
@@ -49,11 +48,12 @@ def generate_with_gemini(topic: str, platform: str, angle: str) -> str:
 
     for model_name in dict.fromkeys(MODELS_TO_TRY):
         try:
-            response = client.models.generate_content(
+            interaction = client.interactions.create(
                 model=model_name,
-                contents=prompt,
+                input=prompt,
+                store=False,
             )
-            text = (response.text or "").strip()
+            text = (getattr(interaction, "output_text", None) or "").strip()
             if text:
                 return text
         except Exception as e:
