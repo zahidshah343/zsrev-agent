@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+output/
+
+daily_campaign_draft.json

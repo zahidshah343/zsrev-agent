@@ -1,0 +1,40 @@
+name: Daily zsrev.com SEO & Social Campaign
+
+on:
+  schedule:
+    # Runs daily at 04:00 UTC (09:00 AM PKT)
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run SEO Audit
+        run: python seo_check.py
+
+      - name: Generate Daily Social Campaign Draft
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python campaign_agent.py
+
+      - name: Upload daily outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: zsrev-daily-output
+          path: |
+            seo_report.json
+            daily_campaign_draft.json
